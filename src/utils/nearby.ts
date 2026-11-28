@@ -95,35 +95,59 @@ async function throttleNominatim(): Promise<void> {
   lastNominatimAt = Date.now();
 }
 
-/** Geocodes a free-text place via Nominatim. */
-export async function geocode(query: string, lang: Lang, signal?: AbortSignal): Promise<LatLng | null> {
-  const key = `${lang}|${query}`;
-  const cached = geocodeCache.get(key);
-  if (cached !== undefined) return cached;
-
+async function nominatimGeocode(query: string, lang: Lang, signal: AbortSignal): Promise<LatLng | null> {
   await throttleNominatim();
   const url =
     `${NOMINATIM_ENDPOINT}?format=jsonv2&limit=1` +
     `&accept-language=${encodeURIComponent(nominatimLang(lang))}` +
     `&q=${encodeURIComponent(query)}`;
-
-  let data: unknown = [];
-  try {
-    const res = await fetch(url, { signal: withTimeout(10000, signal), headers: { Accept: 'application/json' } });
-    if (!res.ok) throw new Error(`Nominatim request failed with status ${res.status}`);
-    data = await res.json();
-  } catch (err) {
-    if (isAbortError(err) && signal?.aborted) throw err;
-    const ph = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=1`, { signal: withTimeout(10000, signal) });
-    const json = (await ph.json()) as { features?: PhotonFeature[] };
-    const c = json.features?.[0]?.geometry.coordinates;
-    data = c ? [{ lat: String(c[1]), lon: String(c[0]) }] : [];
-  }
-  const list = Array.isArray(data) ? (data as Array<Record<string, unknown>>) : [];
-  const first = list[0];
+  const res = await fetch(url, { signal: withTimeout(10000, signal), headers: { Accept: 'application/json' } });
+  if (!res.ok) throw new Error(`Nominatim request failed with status ${res.status}`);
+  const data: unknown = await res.json();
+  const first = Array.isArray(data) ? (data[0] as Record<string, unknown> | undefined) : undefined;
   const lat = first ? Number(first['lat']) : NaN;
   const lng = first ? Number(first['lon']) : NaN;
-  const result = Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+  return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+}
+
+async function photonGeocode(query: string, signal: AbortSignal): Promise<LatLng | null> {
+  const res = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=1`, {
+    signal: withTimeout(10000, signal),
+  });
+  if (!res.ok) throw new Error(`Photon request failed with status ${res.status}`);
+  const json = (await res.json()) as { features?: PhotonFeature[] };
+  const c = json.features?.[0]?.geometry.coordinates;
+  return c ? { lat: c[1], lng: c[0] } : null;
+}
+
+/**
+ * Geocodes a free-text place. Nominatim and Photon are queried in parallel and
+ * the first non-empty answer wins; the slower request is then cancelled.
+ */
+export async function geocode(query: string, lang: Lang, signal?: AbortSignal): Promise<LatLng | null> {
+  const key = `${lang}|${query}`;
+  const cached = geocodeCache.get(key);
+  if (cached !== undefined) return cached;
+
+  const race = new AbortController();
+  const both = signal ? AbortSignal.any([signal, race.signal]) : race.signal;
+  const attempts = [nominatimGeocode(query, lang, both), photonGeocode(query, both)];
+
+  const result = await new Promise<LatLng | null>((resolve) => {
+    let pending = attempts.length;
+    for (const attempt of attempts) {
+      attempt
+        .then((hit) => {
+          if (hit) resolve(hit);
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          if (--pending === 0) resolve(null);
+        });
+    }
+  });
+  race.abort();
+  if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
   geocodeCache.set(key, result);
   return result;
 }
