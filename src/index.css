@@ -1,0 +1,172 @@
+@import "tailwindcss";
+
+/* ---------- Paper themes ---------- */
+:root,
+[data-theme='sumi'] {
+  --paper: #faf9f6;
+  --ink: #1c1b19;
+  --mute: #78746c;
+  --line: #e6e3dc;
+  --accent: #1c1b19;
+}
+[data-theme='washi'] {
+  --paper: #f4f0e8;
+  --ink: #2c2621;
+  --mute: #8a7e72;
+  --line: #dfd8cc;
+  --accent: #9e4733;
+}
+[data-theme='aiiro'] {
+  --paper: #f6f7f9;
+  --ink: #1b2430;
+  --mute: #6b7685;
+  --line: #dde2e8;
+  --accent: #2b4c7e;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --font-serif: 'Shippori Mincho', 'Noto Serif JP', 'Songti SC', serif;
+  --font-sans: 'Noto Sans JP', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+}
+
+html:lang(zh) body {
+  font-family: 'Noto Sans SC', 'Noto Sans JP', system-ui, sans-serif;
+}
+
+html,
+body {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+@layer components {
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+  }
+
+  .label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+
+  /* Plain underline-only inputs */
+  .field {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 6px 0;
+    font-size: 14px;
+    color: var(--ink);
+    border-radius: 0;
+    outline: none;
+  }
+  .field:focus {
+    border-bottom-color: var(--ink);
+  }
+  .field::placeholder {
+    color: var(--mute);
+    opacity: 0.6;
+  }
+  select.field {
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .btn-line {
+    border: 1px solid var(--line);
+    padding: 6px 12px;
+    font-size: 12px;
+    border-radius: 2px;
+    color: var(--ink);
+    background: transparent;
+    transition: border-color 0.15s;
+  }
+  .btn-line:hover {
+    border-color: var(--ink);
+  }
+  .btn-ink {
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    padding: 6px 12px;
+    font-size: 12px;
+    border-radius: 2px;
+  }
+  .link {
+    color: var(--mute);
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 3px;
+  }
+  .link:hover {
+    color: var(--ink);
+    text-decoration-color: var(--ink);
+  }
+}
+
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.3;
+}
+
+/* ---------- Booklet print ---------- */
+.print-only {
+  display: none;
+}
+
+.a5 {
+  width: 148mm;
+  height: 210mm;
+  overflow: hidden;
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+@media print {
+  @page {
+    size: A5 portrait;
+    margin: 0;
+  }
+  html,
+  body {
+    background: var(--paper);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  #root {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-only .a5 {
+    break-after: page;
+    page-break-after: always;
+  }
+  .print-only .a5:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}

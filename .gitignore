@@ -1,0 +1,7 @@
+node_modules
+dist
+*.tsbuildinfo
+dist.zip
+._*
+.DS_Store
+.claude/
