@@ -26,13 +26,14 @@ src/
     settlement.ts       Shares, balances, greedy minimum-transfer settlement
     format.ts           Money / date / time / CJK-aware padding
     exportText.ts       Plain-text itinerary and settlement for LINE / WeChat
-    booklet.ts          A5 pagination, padded to a multiple of 4 before the back cover
+    booklet.ts          A5 pagination from measured block heights, padded to a multiple of 4
     fontEmbed.ts        Embeds only the Google Fonts subsets a node uses (for PNG export)
     share.ts            Clipboard and PNG download helpers
   components/
     Header.tsx          Title, theme (SUMI / WASHI / AIIRO), language (JP / 中 / EN), nav
     Itinerary.tsx       Day tabs, timetable rows, inline editor, nearby-food notes
     Ledger.tsx          Travellers, expense ledger, split modes, receipt-style settlement
+    Packing.tsx         Packing checklist (printed in the booklet)
     ShareSheet.tsx      LINE, WeChat, Instagram Story, booklet entry
     ShareImages.tsx     9:16 story cover and long WeChat image
     Booklet.tsx         A5 booklet preview and @media print output
@@ -41,7 +42,7 @@ src/
 ## Notes
 
 - Settlement converts every expense to JPY using the editable rates, rounds to whole yen (residue goes to the largest balance so nets sum to zero), then repeatedly matches the largest debtor with the largest creditor.
-- Booklet: cover, one page per day (long days split), settlement, then packing / memo filler pages until the count is a multiple of 4, then the back cover.
+- Booklet: cover, day pages, settlement, packing, then memo filler pages until the count is a multiple of 4, then the back cover. Every block is measured off-screen at print size and packed by height, so nothing runs into the footer (also with a browser minimum font size).
 - PNG export embeds only the unicode-range font subsets present in the rendered node (about 12 MB instead of 120+ MB for CJK).
 
 ## Fonts

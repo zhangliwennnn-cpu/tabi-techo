@@ -1,4 +1,5 @@
 import type { Lang, ThemeId, Trip } from '../types'
+import type { View } from '../App'
 import { LANG_LABEL, useI18n } from '../i18n'
 import { formatDotDate } from '../utils/format'
 import { PhotoBlock, PhotoPicker } from './Photo'
@@ -6,8 +7,8 @@ import { PhotoBlock, PhotoPicker } from './Photo'
 interface Props {
   trip: Trip
   theme: ThemeId
-  view: 'itinerary' | 'ledger'
-  onView: (v: 'itinerary' | 'ledger') => void
+  view: View
+  onView: (v: View) => void
   onTheme: (t: ThemeId) => void
   onLang: (l: Lang) => void
   onTrip: (fn: (t: Trip) => Trip) => void
@@ -98,8 +99,8 @@ export default function Header({ trip, theme, view, onView, onTheme, onLang, onT
 
       {/* Section nav */}
       <nav className="flex items-end justify-between border-b border-line">
-        <div className="flex gap-6">
-          {(['itinerary', 'ledger'] as const).map((v) => (
+        <div className="flex gap-5 sm:gap-6">
+          {(['itinerary', 'ledger', 'packing'] as const).map((v) => (
             <button
               key={v}
               onClick={() => onView(v)}
@@ -107,11 +108,11 @@ export default function Header({ trip, theme, view, onView, onTheme, onLang, onT
                 view === v ? 'border-ink text-ink' : 'border-transparent text-mute hover:text-ink'
               }`}
             >
-              {v === 'itinerary' ? t.tabItinerary : t.tabLedger}
+              {v === 'itinerary' ? t.tabItinerary : v === 'ledger' ? t.tabLedger : t.tabPacking}
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-4 pb-2.5">
+        <div className="flex items-center gap-3 pb-2.5 sm:gap-4">
           <button onClick={onClear} className="text-[12px] text-mute hover:text-ink">
             {t.clear}
           </button>

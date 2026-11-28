@@ -4,10 +4,11 @@ import { useAppState } from './store'
 import Header from './components/Header'
 import Itinerary from './components/Itinerary'
 import Ledger from './components/Ledger'
+import Packing from './components/Packing'
 import ShareSheet from './components/ShareSheet'
 import Booklet from './components/Booklet'
 
-type View = 'itinerary' | 'ledger'
+export type View = 'itinerary' | 'ledger' | 'packing'
 
 export default function App() {
   const { state, storageFull, updateTrip, setLang, setTheme, reset, clear } = useAppState()
@@ -43,11 +44,9 @@ export default function App() {
         />
         {storageFull && <p className="mt-4 border-l-2 border-accent pl-3 text-[12px] text-accent">{t.storageFull}</p>}
         <main className="mt-8">
-          {view === 'itinerary' ? (
-            <Itinerary trip={state.trip} onTrip={updateTrip} />
-          ) : (
-            <Ledger trip={state.trip} onTrip={updateTrip} />
-          )}
+          {view === 'itinerary' && <Itinerary trip={state.trip} onTrip={updateTrip} />}
+          {view === 'ledger' && <Ledger trip={state.trip} onTrip={updateTrip} />}
+          {view === 'packing' && <Packing trip={state.trip} onTrip={updateTrip} />}
         </main>
         <footer className="mt-20 border-t border-line pt-4">
           <p className="label">
