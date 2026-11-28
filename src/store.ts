@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { AppState, Lang, ThemeId, Trip } from './types'
-import { getDemoTrip } from './demoData'
+import { getBlankTrip, getDemoTrip } from './demoData'
 
 const KEY = 'tabi-techo/v1'
 
@@ -54,5 +54,9 @@ export function useAppState() {
     setState((s) => ({ ...s, trip: getDemoTrip(s.lang), isDemo: true }))
   }, [])
 
-  return { state, storageFull, updateTrip, setLang, setTheme, reset }
+  const clear = useCallback(() => {
+    setState((s) => ({ ...s, trip: getBlankTrip(), isDemo: false }))
+  }, [])
+
+  return { state, storageFull, updateTrip, setLang, setTheme, reset, clear }
 }

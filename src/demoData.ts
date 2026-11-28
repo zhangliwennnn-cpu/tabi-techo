@@ -10,6 +10,7 @@ import type {
   Trip,
 } from './types'
 import { demoLegs } from './demoLegs'
+import { uid } from './utils/format'
 
 type L = { ja: string; zh: string; en: string }
 
@@ -630,5 +631,20 @@ export function getDemoTrip(lang: Lang): Trip {
     expenses,
     rates: { ...rates },
     packing: demoPacking.map(t),
+  }
+}
+
+/** An empty trip: a single day dated today, with no stops, members, expenses or photos. */
+export function getBlankTrip(): Trip {
+  const d = new Date()
+  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  return {
+    title: '',
+    destination: '',
+    days: [{ id: uid('d'), date: today, title: '', stops: [] }],
+    members: [],
+    expenses: [],
+    rates: { ...rates },
+    packing: [],
   }
 }

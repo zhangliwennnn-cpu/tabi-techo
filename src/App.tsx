@@ -10,7 +10,7 @@ import Booklet from './components/Booklet'
 type View = 'itinerary' | 'ledger'
 
 export default function App() {
-  const { state, storageFull, updateTrip, setLang, setTheme, reset } = useAppState()
+  const { state, storageFull, updateTrip, setLang, setTheme, reset, clear } = useAppState()
   const [view, setView] = useState<View>('itinerary')
   const [shareOpen, setShareOpen] = useState(false)
   const [bookletOpen, setBookletOpen] = useState(false)
@@ -37,6 +37,9 @@ export default function App() {
           onReset={() => {
             if (confirm(t.resetConfirm)) reset()
           }}
+          onClear={() => {
+            if (confirm(t.clearConfirm)) clear()
+          }}
         />
         {storageFull && <p className="mt-4 border-l-2 border-accent pl-3 text-[12px] text-accent">{t.storageFull}</p>}
         <main className="mt-8">
@@ -48,7 +51,7 @@ export default function App() {
         </main>
         <footer className="mt-20 border-t border-line pt-4">
           <p className="label">
-            {t.appName} · localStorage · {state.isDemo ? 'demo' : 'edited'}
+            {t.appName} · localStorage · {state.isDemo ? 'demo' : 'local'}
           </p>
         </footer>
       </div>

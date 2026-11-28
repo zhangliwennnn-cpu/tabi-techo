@@ -13,12 +13,13 @@ interface Props {
   onTrip: (fn: (t: Trip) => Trip) => void
   onShare: () => void
   onReset: () => void
+  onClear: () => void
 }
 
 const THEMES: ThemeId[] = ['sumi', 'washi', 'aiiro']
 const LANGS: Lang[] = ['ja', 'zh', 'en']
 
-export default function Header({ trip, theme, view, onView, onTheme, onLang, onTrip, onShare, onReset }: Props) {
+export default function Header({ trip, theme, view, onView, onTheme, onLang, onTrip, onShare, onReset, onClear }: Props) {
   const { t, lang } = useI18n()
   const themeName: Record<ThemeId, string> = { sumi: t.themeSumi, washi: t.themeWashi, aiiro: t.themeAiiro }
   const first = trip.days[0]?.date
@@ -75,7 +76,8 @@ export default function Header({ trip, theme, view, onView, onTheme, onLang, onT
           value={trip.title}
           onChange={(e) => onTrip((tr) => ({ ...tr, title: e.target.value }))}
           aria-label={t.tripTitle}
-          className="w-full bg-transparent font-serif text-[28px] leading-tight font-semibold tracking-tight outline-none sm:text-[34px]"
+          placeholder={t.tripTitle}
+          className="w-full bg-transparent font-serif text-[28px] leading-tight font-semibold tracking-tight outline-none placeholder:text-line sm:text-[34px]"
         />
         <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-mute">
           <span className="num text-[12px]">
@@ -86,7 +88,8 @@ export default function Header({ trip, theme, view, onView, onTheme, onLang, onT
             value={trip.destination}
             onChange={(e) => onTrip((tr) => ({ ...tr, destination: e.target.value }))}
             aria-label={t.destination}
-            className="min-w-0 flex-1 bg-transparent text-[13px] outline-none"
+            placeholder={t.destination}
+            className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-mute/60"
           />
           <span className="num text-[12px]">{trip.members.map((m) => m.name).join(' / ')}</span>
           {!trip.cover && <PhotoPicker label={t.addCover} onPick={(v) => onTrip((tr) => ({ ...tr, cover: v }))} />}
@@ -109,6 +112,9 @@ export default function Header({ trip, theme, view, onView, onTheme, onLang, onT
           ))}
         </div>
         <div className="flex items-center gap-4 pb-2.5">
+          <button onClick={onClear} className="text-[12px] text-mute hover:text-ink">
+            {t.clear}
+          </button>
           <button onClick={onReset} className="text-[12px] text-mute hover:text-ink">
             {t.reset}
           </button>

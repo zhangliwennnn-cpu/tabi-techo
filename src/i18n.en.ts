@@ -6,6 +6,8 @@ export const en = {
   share: 'Share / Export',
   reset: 'Reset demo',
   resetConfirm: 'Discard all edits and reload the demo trip?',
+  clear: 'Clear all',
+  clearConfirm: 'Delete every day, stop, traveller, expense and photo, and start from a blank trip?',
   theme: 'Paper',
   themeSumi: 'Sumi',
   themeWashi: 'Washi',
